@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -387,11 +388,12 @@
 <body>
 
   <header class="topbar">
-    <a href="https://github.com/BILLNUTTER/NUTTERX-MD"
-       class="brand"
-       target="_blank"
-       rel="noopener noreferrer">
-
+    <a
+      href="https://github.com/BILLNUTTER/NUTTERX-MD"
+      class="brand"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       <span class="brand-icon">👑</span>
 
       <span class="brand-name">
@@ -402,7 +404,6 @@
 
   <main class="page">
 
-    <!-- SINGLE VERIFICATION SECTION -->
     <section class="verification-section">
 
       <div class="eyebrow">GitHub verification</div>
@@ -454,7 +455,6 @@
 
         </form>
 
-        <!-- All verification feedback stays in this same section -->
         <div
           id="status"
           class="status"
@@ -484,6 +484,7 @@
   <footer class="footer">
     <strong>NUTTERX-MD</strong> © <span id="currentYear"></span>
     <br>
+
     <a
       href="https://github.com/BILLNUTTER/NUTTERX-MD"
       target="_blank"
@@ -499,6 +500,9 @@
     const OFFICIAL_FORK_URL =
       "https://github.com/BILLNUTTER/NUTTERX-MD/fork";
 
+    const HEROKU_BASE_URL =
+      "https://dashboard.heroku.com/new?template=";
+
     const form = document.getElementById("verifyForm");
     const usernameInput = document.getElementById("username");
     const actionBtn = document.getElementById("actionBtn");
@@ -512,6 +516,7 @@
     let isChecking = false;
     let buttonMode = "verify";
     let nextActionUrl = "";
+    let lastVerifiedUsername = "";
 
     document.getElementById("currentYear").textContent =
       new Date().getFullYear();
@@ -519,10 +524,10 @@
     /*
      * Button modes:
      *
-     * verify = verify the GitHub username
-     * fork   = open the official GitHub fork page
-     * sync   = open the user's own fork
-     * deploy = open Heroku deployment
+     * verify = verify GitHub username
+     * fork   = open official fork page
+     * sync   = open user's fork
+     * deploy = open Heroku template for verified fork
      */
 
     function hideStatus() {
@@ -592,6 +597,7 @@
     function resetVerification() {
       hideStatus();
       setButtonMode("verify");
+      lastVerifiedUsername = "";
     }
 
     function isValidUsername(username) {
@@ -602,9 +608,7 @@
     }
 
     function openNextAction() {
-      if (!nextActionUrl) {
-        return;
-      }
+      if (!nextActionUrl) return;
 
       window.open(
         nextActionUrl,
@@ -614,9 +618,7 @@
     }
 
     async function verifyFork() {
-      if (isChecking) {
-        return;
-      }
+      if (isChecking) return;
 
       const username = usernameInput.value.trim();
 
@@ -652,6 +654,12 @@
         "loading"
       );
 
+      const controller = new AbortController();
+
+      const timeoutId = setTimeout(() => {
+        controller.abort();
+      }, 20000);
+
       try {
         const response = await fetch(
           `${API_URL}?username=${encodeURIComponent(username)}`,
@@ -660,7 +668,8 @@
             headers: {
               Accept: "application/json"
             },
-            cache: "no-store"
+            cache: "no-store",
+            signal: controller.signal
           }
         );
 
@@ -685,9 +694,12 @@
           `https://github.com/${encodeURIComponent(username)}/NUTTERX-MD`;
 
         if (data.verified !== true) {
+          lastVerifiedUsername = "";
+
           showStatus(
             "Fork required",
-            "No NUTTERX-MD fork was found under this username. Use the button below to create your fork.",
+            data.message ||
+            "No verified NUTTERX-MD fork was found. Fork the official repository first.",
             "error"
           );
 
@@ -696,6 +708,8 @@
         }
 
         if (data.synced !== true) {
+          lastVerifiedUsername = "";
+
           const behindBy = Math.max(
             0,
             Number(data.behindBy) || 0
@@ -707,6 +721,7 @@
 
           showStatus(
             "Synchronization required",
+            data.message ||
             "Your fork was found, but it is not up to date with the official repository. Open your fork and synchronize it.",
             "warning",
             extra
@@ -716,14 +731,22 @@
           return;
         }
 
+        lastVerifiedUsername = username;
+
         showStatus(
           "Fork successfully verified",
+          data.message ||
           "Your repository is up to date with the official NUTTERX-MD project. You can now continue to deployment.",
           "success"
         );
 
+        /*
+         * IMPORTANT:
+         * Deploy using the VERIFIED USER'S FORK.
+         * Never redirect directly to the official repository's template.
+         */
         const deployUrl =
-          "https://dashboard.heroku.com/new?template=" +
+          HEROKU_BASE_URL +
           encodeURIComponent(forkUrl);
 
         setButtonMode("deploy", deployUrl);
@@ -731,17 +754,29 @@
       } catch (error) {
         console.error("[Fork Verification]", error);
 
+        lastVerifiedUsername = "";
         setButtonMode("verify");
+
+        let message;
+
+        if (error.name === "AbortError") {
+          message =
+            "Verification timed out. Please wait a moment and try again.";
+        } else {
+          message =
+            error.message && error.message.length < 180
+              ? error.message
+              : "Unable to verify your fork right now. Please try again.";
+        }
 
         showStatus(
           "Verification unavailable",
-          error.message && error.message.length < 180
-            ? error.message
-            : "Unable to verify your fork right now. Please try again.",
+          message,
           "error"
         );
 
       } finally {
+        clearTimeout(timeoutId);
         setLoading(false);
       }
     }
@@ -749,12 +784,27 @@
     form.addEventListener("submit", async event => {
       event.preventDefault();
 
-      if (isChecking) {
-        return;
-      }
+      if (isChecking) return;
 
       if (buttonMode === "verify") {
         await verifyFork();
+        return;
+      }
+
+      /*
+       * Ensure deployment is still tied to the username
+       * that was successfully verified.
+       */
+      if (
+        buttonMode === "deploy" &&
+        usernameInput.value.trim() !== lastVerifiedUsername
+      ) {
+        resetVerification();
+        showStatus(
+          "Verification required",
+          "Verify your GitHub fork again before deployment.",
+          "warning"
+        );
         return;
       }
 
@@ -768,6 +818,7 @@
         hideStatus();
       }
     });
+
   </script>
 
 </body>
