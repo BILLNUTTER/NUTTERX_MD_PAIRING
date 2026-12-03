@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,45 +18,41 @@
       --border: rgba(255,255,255,.09);
       --red: #ff6262;
       --yellow: #fbbf24;
+      --xmas-red: #e8212f;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
       background:
-        radial-gradient(ellipse at 50% 0%, rgba(37,211,102,.09), transparent 42%),
+        radial-gradient(ellipse at 15% 0%, rgba(232,33,47,.10), transparent 40%),
+        radial-gradient(ellipse at 85% 0%, rgba(37,211,102,.10), transparent 42%),
         var(--bg);
       color: var(--text);
       font-family: Inter, Arial, Helvetica, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
 
-    button,
-    input {
-      font: inherit;
-    }
-
-    button:focus-visible,
-    input:focus-visible,
-    a:focus-visible {
+    button:focus-visible, input:focus-visible, a:focus-visible {
       outline: 2px solid var(--green);
       outline-offset: 3px;
     }
 
-    .page {
-      width: min(100% - 32px, 560px);
-      margin: 0 auto;
+    /* Flower canvas: sits above content but never blocks clicks */
+    #bloom {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
     }
+
+    .page { width: min(100% - 32px, 560px); margin: 0 auto; }
 
     .topbar {
       display: flex;
@@ -66,11 +61,7 @@
       padding: 32px 0 48px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
+    .brand { display: flex; align-items: center; gap: 11px; }
 
     .brand-icon {
       width: 39px;
@@ -83,24 +74,12 @@
       font-size: 20px;
     }
 
-    .brand-name {
-      font-size: 16px;
-      font-weight: 950;
-      letter-spacing: 1px;
-    }
+    .brand-name { font-size: 16px; font-weight: 950; letter-spacing: 1px; }
+    .brand-name span { color: var(--green); }
 
-    .brand-name span {
-      color: var(--green);
-    }
+    main { padding-bottom: 35px; }
 
-    main {
-      padding-bottom: 35px;
-    }
-
-    .verification-section {
-      width: 100%;
-      text-align: center;
-    }
+    .verification-section { width: 100%; text-align: center; }
 
     .eyebrow {
       display: inline-flex;
@@ -130,9 +109,7 @@
       margin-bottom: 12px;
     }
 
-    h1 span {
-      color: var(--green);
-    }
+    h1 span { color: var(--green); }
 
     .intro {
       max-width: 420px;
@@ -142,12 +119,7 @@
       line-height: 1.8;
     }
 
-    .form-content {
-      width: 100%;
-      max-width: 430px;
-      margin: 0 auto;
-      text-align: left;
-    }
+    .form-content { width: 100%; max-width: 430px; margin: 0 auto; text-align: left; }
 
     .field-label {
       display: block;
@@ -158,9 +130,7 @@
       margin-bottom: 10px;
     }
 
-    .input-wrap {
-      position: relative;
-    }
+    .input-wrap { position: relative; }
 
     .input-prefix {
       position: absolute;
@@ -185,27 +155,18 @@
       transition: border-color .2s, box-shadow .2s;
     }
 
-    .username-input::placeholder {
-      color: #637181;
-    }
+    .username-input::placeholder { color: #637181; }
 
     .username-input:focus {
       border-color: var(--green);
       box-shadow: 0 0 0 3px rgba(37,211,102,.09);
     }
 
-    .input-help {
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.8;
-      margin-top: 9px;
-    }
-
-    .input-help strong {
-      color: #dbe5ed;
-    }
+    .input-help { color: var(--muted); font-size: 11px; line-height: 1.8; margin-top: 9px; }
+    .input-help strong { color: #dbe5ed; }
 
     .action-btn {
+      position: relative;
       width: 100%;
       min-height: 50px;
       margin-top: 21px;
@@ -222,26 +183,16 @@
     .action-btn:hover:not(:disabled) {
       filter: brightness(1.08);
       transform: translateY(-1px);
+      box-shadow: 0 0 0 3px rgba(232,33,47,.25), 0 8px 26px rgba(232,33,47,.28);
     }
 
-    .action-btn:disabled {
-      opacity: .5;
-      cursor: not-allowed;
-      transform: none;
-    }
+    .action-btn:active:not(:disabled) { transform: translateY(1px) scale(.99); }
 
-    .action-btn.fork {
-      background: var(--green);
-    }
+    .action-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
-    .action-btn.sync {
-      background: #f0ad36;
-      color: #1b1203;
-    }
-
-    .action-btn.deploy {
-      background: var(--green);
-    }
+    .action-btn.fork { background: var(--green); }
+    .action-btn.sync { background: #f0ad36; color: #1b1203; }
+    .action-btn.deploy { background: var(--green); }
 
     .status {
       display: none;
@@ -253,9 +204,7 @@
       text-align: left;
     }
 
-    .status.visible {
-      display: flex;
-    }
+    .status.visible { display: flex; }
 
     .status-icon {
       width: 25px;
@@ -268,20 +217,9 @@
       font-weight: 900;
     }
 
-    .status.success .status-icon {
-      color: #06140b;
-      background: var(--green);
-    }
-
-    .status.error .status-icon {
-      color: white;
-      background: var(--red);
-    }
-
-    .status.warning .status-icon {
-      color: #1b1203;
-      background: var(--yellow);
-    }
+    .status.success .status-icon { color: #06140b; background: var(--green); }
+    .status.error .status-icon { color: white; background: var(--red); }
+    .status.warning .status-icon { color: #1b1203; background: var(--yellow); }
 
     .status.loading .status-icon {
       color: var(--green);
@@ -290,38 +228,13 @@
       animation: spin .8s linear infinite;
     }
 
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .status-text {
-      flex: 1;
-      min-width: 0;
-    }
+    .status-text { flex: 1; min-width: 0; }
+    .status-text strong { display: block; color: var(--text); font-size: 13px; margin-bottom: 4px; }
+    .status-text p { color: var(--muted); font-size: 11px; line-height: 1.8; overflow-wrap: anywhere; }
 
-    .status-text strong {
-      display: block;
-      color: var(--text);
-      font-size: 13px;
-      margin-bottom: 4px;
-    }
-
-    .status-text p {
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.8;
-      overflow-wrap: anywhere;
-    }
-
-    .commit-count {
-      display: inline-block;
-      margin-top: 8px;
-      color: #fcd477;
-      font-size: 11px;
-      font-weight: 850;
-    }
+    .commit-count { display: inline-block; margin-top: 8px; color: #fcd477; font-size: 11px; font-weight: 850; }
 
     .security-note {
       max-width: 430px;
@@ -334,49 +247,21 @@
       text-align: center;
     }
 
-    .security-note strong {
-      color: #dbe5ed;
-    }
+    .security-note strong { color: #dbe5ed; }
 
-    .footer {
-      padding: 35px 0 20px;
-      color: var(--subtle);
-      font-size: 10px;
-      line-height: 1.9;
-      text-align: center;
-    }
-
-    .footer a {
-      color: var(--green);
-      text-underline-offset: 3px;
-    }
-
-    .footer a:hover {
-      text-decoration: underline;
-    }
+    .footer { padding: 35px 0 20px; color: var(--subtle); font-size: 10px; line-height: 1.9; text-align: center; }
+    .footer a { color: var(--green); text-underline-offset: 3px; }
+    .footer a:hover { text-decoration: underline; }
 
     @media (max-width: 550px) {
-      .page {
-        width: min(100% - 26px, 560px);
-      }
-
-      .topbar {
-        padding: 23px 0 38px;
-      }
-
-      .intro {
-        margin-bottom: 28px;
-      }
-
-      h1 {
-        font-size: 29px;
-      }
+      .page { width: min(100% - 26px, 560px); }
+      .topbar { padding: 23px 0 38px; }
+      .intro { margin-bottom: 28px; }
+      h1 { font-size: 29px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
+      *, *::before, *::after {
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
@@ -387,18 +272,12 @@
 
 <body>
 
-  <header class="topbar">
-    <a
-      href="https://github.com/BILLNUTTER/NUTTERX-MD"
-      class="brand"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <span class="brand-icon">👑</span>
+  <canvas id="bloom" aria-hidden="true"></canvas>
 
-      <span class="brand-name">
-        NUTTERX<span>-MD</span>
-      </span>
+  <header class="topbar">
+    <a href="https://github.com/BILLNUTTER/NUTTERX-MD" class="brand" target="_blank" rel="noopener noreferrer">
+      <span class="brand-icon">👑</span>
+      <span class="brand-name">NUTTERX<span>-MD</span></span>
     </a>
   </header>
 
@@ -420,13 +299,10 @@
 
         <form id="verifyForm" novalidate>
 
-          <label class="field-label" for="username">
-            GITHUB USERNAME
-          </label>
+          <label class="field-label" for="username">GITHUB USERNAME</label>
 
           <div class="input-wrap">
             <span class="input-prefix">@</span>
-
             <input
               id="username"
               class="username-input"
@@ -445,24 +321,12 @@
             <strong>NUTTERX-MD</strong> fork.
           </p>
 
-          <button
-            class="action-btn"
-            id="actionBtn"
-            type="submit"
-          >
-            Verify My Fork →
-          </button>
+          <button class="action-btn" id="actionBtn" type="submit">Verify My Fork →</button>
 
         </form>
 
-        <div
-          id="status"
-          class="status"
-          role="status"
-          aria-live="polite"
-        >
+        <div id="status" class="status" role="status" aria-live="polite">
           <span class="status-icon" id="statusIcon"></span>
-
           <div class="status-text">
             <strong id="statusTitle"></strong>
             <p id="statusMessage"></p>
@@ -484,12 +348,7 @@
   <footer class="footer">
     <strong>NUTTERX-MD</strong> © <span id="currentYear"></span>
     <br>
-
-    <a
-      href="https://github.com/BILLNUTTER/NUTTERX-MD"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
+    <a href="https://github.com/BILLNUTTER/NUTTERX-MD" target="_blank" rel="noopener noreferrer">
       Official GitHub Repository ↗
     </a>
   </footer>
@@ -523,10 +382,9 @@
 
     /*
      * Button modes:
-     *
      * verify = verify GitHub username
-     * fork   = open official fork page
-     * sync   = open user's fork
+     * fork   = open official fork page (user has NO fork)
+     * sync   = open the USER'S OWN fork (username/NUTTERX-MD) to sync it
      * deploy = open Heroku template for verified fork
      */
 
@@ -539,12 +397,7 @@
     }
 
     function showStatus(title, message, type = "success", extra = "") {
-      const icons = {
-        success: "✓",
-        error: "!",
-        warning: "!",
-        loading: ""
-      };
+      const icons = { success: "✓", error: "!", warning: "!", loading: "" };
 
       statusBox.className = `status visible ${type}`;
       statusIcon.textContent = icons[type] || "•";
@@ -609,12 +462,7 @@
 
     function openNextAction() {
       if (!nextActionUrl) return;
-
-      window.open(
-        nextActionUrl,
-        "_blank",
-        "noopener,noreferrer"
-      );
+      window.open(nextActionUrl, "_blank", "noopener,noreferrer");
     }
 
     async function verifyFork() {
@@ -623,23 +471,13 @@
       const username = usernameInput.value.trim();
 
       if (!username) {
-        showStatus(
-          "Username required",
-          "Enter your GitHub username to continue.",
-          "error"
-        );
-
+        showStatus("Username required", "Enter your GitHub username to continue.", "error");
         usernameInput.focus();
         return;
       }
 
       if (!isValidUsername(username)) {
-        showStatus(
-          "Invalid username",
-          "Enter a valid GitHub username and try again.",
-          "error"
-        );
-
+        showStatus("Invalid username", "Enter a valid GitHub username and try again.", "error");
         usernameInput.focus();
         return;
       }
@@ -648,26 +486,17 @@
       setButtonMode("verify");
       setLoading(true);
 
-      showStatus(
-        "Verifying your repository",
-        "Checking your GitHub fork. Please wait...",
-        "loading"
-      );
+      showStatus("Verifying your repository", "Checking your GitHub fork. Please wait...", "loading");
 
       const controller = new AbortController();
-
-      const timeoutId = setTimeout(() => {
-        controller.abort();
-      }, 20000);
+      const timeoutId = setTimeout(() => controller.abort(), 20000);
 
       try {
         const response = await fetch(
           `${API_URL}?username=${encodeURIComponent(username)}`,
           {
             method: "GET",
-            headers: {
-              Accept: "application/json"
-            },
+            headers: { Accept: "application/json" },
             cache: "no-store",
             signal: controller.signal
           }
@@ -678,9 +507,7 @@
         try {
           data = await response.json();
         } catch {
-          throw new Error(
-            "The verification service returned an invalid response."
-          );
+          throw new Error("The verification service returned an invalid response.");
         }
 
         if (!response.ok) {
@@ -690,30 +517,26 @@
           );
         }
 
+        /* The USER'S fork: https://github.com/<username>/NUTTERX-MD */
         const forkUrl =
           `https://github.com/${encodeURIComponent(username)}/NUTTERX-MD`;
 
-        if (data.verified !== true) {
+        const behindBy = Math.max(0, Number(data.behindBy) || 0);
+
+        /*
+         * The fork exists if the API says it's verified, says the fork exists,
+         * or reports commits behind. A fork that exists but is outdated must
+         * ALWAYS send the user to their own fork to sync, never to the
+         * official repository.
+         */
+        const forkExists =
+          data.verified === true ||
+          data.forkExists === true ||
+          behindBy > 0;
+
+        /* Fork exists but is behind -> open username/NUTTERX-MD to sync */
+        if (forkExists && data.synced !== true) {
           lastVerifiedUsername = "";
-
-          showStatus(
-            "Fork required",
-            data.message ||
-            "No verified NUTTERX-MD fork was found. Fork the official repository first.",
-            "error"
-          );
-
-          setButtonMode("fork", OFFICIAL_FORK_URL);
-          return;
-        }
-
-        if (data.synced !== true) {
-          lastVerifiedUsername = "";
-
-          const behindBy = Math.max(
-            0,
-            Number(data.behindBy) || 0
-          );
 
           const extra = behindBy > 0
             ? `${behindBy} commit${behindBy === 1 ? "" : "s"} behind`
@@ -731,6 +554,22 @@
           return;
         }
 
+        /* No fork found at all -> open the official fork page */
+        if (!forkExists) {
+          lastVerifiedUsername = "";
+
+          showStatus(
+            "Fork required",
+            data.message ||
+            "No verified NUTTERX-MD fork was found. Fork the official repository first.",
+            "error"
+          );
+
+          setButtonMode("fork", OFFICIAL_FORK_URL);
+          return;
+        }
+
+        /* Fork exists and is synced */
         lastVerifiedUsername = username;
 
         showStatus(
@@ -745,9 +584,7 @@
          * Deploy using the VERIFIED USER'S FORK.
          * Never redirect directly to the official repository's template.
          */
-        const deployUrl =
-          HEROKU_BASE_URL +
-          encodeURIComponent(forkUrl);
+        const deployUrl = HEROKU_BASE_URL + encodeURIComponent(forkUrl);
 
         setButtonMode("deploy", deployUrl);
 
@@ -760,8 +597,7 @@
         let message;
 
         if (error.name === "AbortError") {
-          message =
-            "Verification timed out. Please wait a moment and try again.";
+          message = "Verification timed out. Please wait a moment and try again.";
         } else {
           message =
             error.message && error.message.length < 180
@@ -769,11 +605,7 @@
               : "Unable to verify your fork right now. Please try again.";
         }
 
-        showStatus(
-          "Verification unavailable",
-          message,
-          "error"
-        );
+        showStatus("Verification unavailable", message, "error");
 
       } finally {
         clearTimeout(timeoutId);
@@ -791,20 +623,13 @@
         return;
       }
 
-      /*
-       * Ensure deployment is still tied to the username
-       * that was successfully verified.
-       */
+      /* Ensure deployment is still tied to the verified username. */
       if (
         buttonMode === "deploy" &&
         usernameInput.value.trim() !== lastVerifiedUsername
       ) {
         resetVerification();
-        showStatus(
-          "Verification required",
-          "Verify your GitHub fork again before deployment.",
-          "warning"
-        );
+        showStatus("Verification required", "Verify your GitHub fork again before deployment.", "warning");
         return;
       }
 
@@ -818,7 +643,255 @@
         hideStatus();
       }
     });
+  </script>
 
+  <!-- Christmas flowers: falling poinsettias, holly and snow + interactive bursts -->
+  <script>
+  (() => {
+    const cv = document.getElementById("bloom");
+    const ctx = cv.getContext("2d");
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { cv.remove(); return; }
+
+    let W, H;
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      W = innerWidth; H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    addEventListener("resize", resize);
+
+    const COLORS = [
+      ["#ff3b4a", "#b30f22"],   // classic red poinsettia
+      ["#ff6b7a", "#d11a33"],
+      ["#fff6f6", "#e6cfd2"],   // white poinsettia
+      ["#ff9ab0", "#dc4f70"]    // pink
+    ];
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const parts = [];
+    const MAX = 260;
+
+    function drawFlower(c, r) {
+      for (let layer = 0; layer < 2; layer++) {
+        const n = layer ? 6 : 8;
+        const len = layer ? r * .62 : r;
+        const w = layer ? r * .2 : r * .26;
+        const off = layer ? Math.PI / n : 0;
+        ctx.fillStyle = layer ? c[0] : c[1];
+        for (let i = 0; i < n; i++) {
+          ctx.save();
+          ctx.rotate(off + i * 2 * Math.PI / n);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(w * 1.6, -len * .5, 0, -len);
+          ctx.quadraticCurveTo(-w * 1.6, -len * .5, 0, 0);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      ctx.fillStyle = "#f2b72c";
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(Math.cos(i * 1.2566) * r * .11, Math.sin(i * 1.2566) * r * .11, r * .07, 0, 6.3);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#ffe58a";
+      ctx.beginPath(); ctx.arc(0, 0, r * .06, 0, 6.3); ctx.fill();
+    }
+
+    function drawHolly(r) {
+      ctx.fillStyle = "#1f9d55";
+      for (const a of [-.6, .6]) {
+        ctx.save(); ctx.rotate(a);
+        ctx.beginPath(); ctx.ellipse(0, -r * .5, r * .28, r * .55, 0, 0, 6.3); ctx.fill();
+        ctx.restore();
+      }
+      ctx.fillStyle = "#e8212f";
+      ctx.beginPath(); ctx.arc(0, 0, r * .26, 0, 6.3); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.55)";
+      ctx.beginPath(); ctx.arc(-r * .08, -r * .08, r * .07, 0, 6.3); ctx.fill();
+    }
+
+    function add(p) {
+      if (parts.length >= MAX) parts.shift();
+      parts.push(p);
+    }
+
+    function pickKind() {
+      const k = Math.random();
+      return k < .62 ? "flower" : k < .8 ? "holly" : "snow";
+    }
+
+    function ambient(initial) {
+      const kind = Math.random() < .35 ? "snow" : pickKind();
+      add({
+        kind, ambient: true,
+        c: COLORS[(Math.random() * COLORS.length) | 0],
+        x: rand(0, W),
+        y: initial ? rand(-H, H) : rand(-40, -10),
+        vx: rand(-.2, .2), vy: rand(.5, 1.3) * (kind === "snow" ? .7 : 1),
+        s: kind === "snow" ? rand(1.5, 3.2) : rand(9, 20),
+        rot: rand(0, 6.3), vr: rand(-.02, .02),
+        ph: rand(0, 6.3), a: kind === "flower" ? .8 : .85, life: 1
+      });
+    }
+
+    const AMBIENT = () => (W < 600 ? 22 : 42);
+    for (let i = 0; i < AMBIENT(); i++) ambient(true);
+
+    // Burst of flowers from a point
+    function burst(x, y, n = 18, power = 1) {
+      for (let i = 0; i < n; i++) {
+        const ang = rand(-Math.PI * .95, -Math.PI * .05); // mostly upward fan
+        const sp = rand(2.2, 6.5) * power;
+        const kind = pickKind();
+        add({
+          kind, ambient: false,
+          c: COLORS[(Math.random() * COLORS.length) | 0],
+          x, y,
+          vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+          s: kind === "snow" ? rand(2, 3.5) : rand(8, 18),
+          rot: rand(0, 6.3), vr: rand(-.12, .12),
+          ph: rand(0, 6.3), a: 1, life: rand(1.1, 1.9), age: 0
+        });
+      }
+    }
+
+    // Shower from the top of the screen (success)
+    function shower(n = 70) {
+      for (let i = 0; i < n; i++) {
+        const kind = pickKind();
+        add({
+          kind, ambient: false,
+          c: COLORS[(Math.random() * COLORS.length) | 0],
+          x: rand(0, W), y: rand(-H * .5, -10),
+          vx: rand(-.6, .6), vy: rand(2, 4.5),
+          s: kind === "snow" ? rand(2, 3.5) : rand(10, 22),
+          rot: rand(0, 6.3), vr: rand(-.08, .08),
+          ph: rand(0, 6.3), a: 1, life: rand(3, 4.5), age: 0, fall: true
+        });
+      }
+    }
+
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.min(2.5, (now - last) / 16.67);
+      last = now;
+      ctx.clearRect(0, 0, W, H);
+
+      let amb = 0;
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+
+        if (p.ambient) {
+          amb++;
+          p.ph += .02 * dt;
+          p.x += (p.vx + Math.sin(p.ph) * .5) * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vr * dt;
+          if (p.y > H + 30 || p.x < -40 || p.x > W + 40) { parts.splice(i, 1); continue; }
+        } else {
+          p.age += dt / 60;
+          if (p.age >= p.life) { parts.splice(i, 1); continue; }
+          if (!p.fall) { p.vy += .16 * dt; p.vx *= Math.pow(.985, dt); }
+          p.ph += .03 * dt;
+          p.x += (p.vx + (p.fall ? Math.sin(p.ph) * .6 : 0)) * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vr * dt;
+          const left = p.life - p.age;
+          p.a = Math.min(1, left / .6);
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.a;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        if (p.kind === "flower") drawFlower(p.c, p.s);
+        else if (p.kind === "holly") drawHolly(p.s);
+        else {
+          ctx.fillStyle = "#fff";
+          ctx.beginPath(); ctx.arc(0, 0, p.s, 0, 6.3); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // keep ambient fall topped up
+      if (amb < AMBIENT() && Math.random() < .15) ambient(false);
+
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    // ---------- Interactions ----------
+    const btn = document.getElementById("actionBtn");
+    const input = document.getElementById("username");
+    const status = document.getElementById("status");
+
+    function btnPoint() {
+      const r = btn.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height * .2, r };
+    }
+
+    // Hover: little bloom from the button
+    btn.addEventListener("pointerenter", () => {
+      if (btn.disabled) return;
+      const { x, y } = btnPoint();
+      burst(x, y, 8, .8);
+    });
+
+    // Moving across the button: trickle of flowers under the pointer
+    let lastTrickle = 0;
+    btn.addEventListener("pointermove", e => {
+      const t = performance.now();
+      if (btn.disabled || t - lastTrickle < 90) return;
+      lastTrickle = t;
+      burst(e.clientX, e.clientY, 2, .6);
+    });
+
+    // Press: big burst
+    btn.addEventListener("pointerdown", e => {
+      burst(e.clientX, e.clientY, 30, 1.25);
+    });
+
+    // Keyboard activation (Enter/Space) also blooms
+    btn.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        const { x, y } = btnPoint();
+        burst(x, y, 26, 1.2);
+      }
+    });
+
+    // Focusing the input: row of flowers springs from its top edge
+    input.addEventListener("focus", () => {
+      const r = input.getBoundingClientRect();
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => burst(r.left + r.width * (.1 + i * .2), r.top, 3, .7), i * 60);
+      }
+    });
+
+    // Typing: a single petal pops from the input
+    input.addEventListener("input", () => {
+      const r = input.getBoundingClientRect();
+      burst(r.left + Math.min(r.width - 20, 48 + input.value.length * 7), r.top + 6, 1, .6);
+    });
+
+    // Tapping anywhere else: small bloom
+    document.addEventListener("pointerdown", e => {
+      if (e.target.closest("#actionBtn")) return;
+      burst(e.clientX, e.clientY, 7, .8);
+    });
+
+    // Results: success = flower shower, others = a soft puff from the status box
+    new MutationObserver(() => {
+      if (status.classList.contains("success")) shower(80);
+      else if (status.classList.contains("warning") || status.classList.contains("error")) {
+        const r = status.getBoundingClientRect();
+        burst(r.left + 24, r.top + 12, 8, .7);
+      }
+    }).observe(status, { attributes: true, attributeFilter: ["class"] });
+  })();
   </script>
 
 </body>
