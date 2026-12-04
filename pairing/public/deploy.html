@@ -376,6 +376,48 @@
     let buttonMode = "verify";
     let nextActionUrl = "";
     let lastVerifiedUsername = "";
+    let awaitingReturn = false;
+    let retryTimer = null;
+    let retriesLeft = 0;
+
+    // Manual "check again" button, shown only in fork/sync mode
+    const recheckBtn = document.createElement("button");
+    recheckBtn.type = "button";
+    recheckBtn.className = "action-btn";
+    recheckBtn.textContent = "I've done it, check again ↻";
+    recheckBtn.style.cssText =
+      "margin-top:10px;background:transparent;color:#f5f7fa;border:1px solid rgba(255,255,255,.2)";
+    recheckBtn.hidden = true;
+    actionBtn.after(recheckBtn);
+
+    function stopRetries() {
+      clearTimeout(retryTimer);
+      retriesLeft = 0;
+    }
+
+    async function recheck() {
+      clearTimeout(retryTimer);
+      await verifyFork();
+
+      // GitHub can take a few seconds to reflect a sync, so try again
+      if ((buttonMode === "sync" || buttonMode === "fork") && retriesLeft > 0) {
+        retriesLeft--;
+        retryTimer = setTimeout(recheck, 6000);
+      }
+    }
+
+    recheckBtn.addEventListener("click", () => {
+      retriesLeft = 3;
+      recheck();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && awaitingReturn) {
+        awaitingReturn = false;
+        retriesLeft = 3;
+        recheck();
+      }
+    });
 
     document.getElementById("currentYear").textContent =
       new Date().getFullYear();
@@ -409,6 +451,7 @@
     function setButtonMode(mode, url = "") {
       buttonMode = mode;
       nextActionUrl = url;
+      recheckBtn.hidden = !(mode === "fork" || mode === "sync");
 
       actionBtn.classList.remove("fork", "sync", "deploy");
 
@@ -448,6 +491,8 @@
     }
 
     function resetVerification() {
+      stopRetries();
+      awaitingReturn = false;
       hideStatus();
       setButtonMode("verify");
       lastVerifiedUsername = "";
@@ -462,6 +507,8 @@
 
     function openNextAction() {
       if (!nextActionUrl) return;
+      stopRetries();
+      awaitingReturn = buttonMode === "fork" || buttonMode === "sync";
       window.open(nextActionUrl, "_blank", "noopener,noreferrer");
     }
 
